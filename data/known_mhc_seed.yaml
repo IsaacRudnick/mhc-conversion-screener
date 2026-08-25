@@ -1,0 +1,138 @@
+# ============================================================================
+# known_mhc_seed.yaml -- curated CANDIDATE seed for the MHC screener.
+#
+# THIS IS NOT AN ALLOWLIST. Read this before adding anything.
+#
+# Every entry under `candidates:` is a hint about *where to look*, nothing
+# more. It is injected into the candidate pool alongside the NY Fed SLHC list
+# (design.md 4.1) and the NIC relationship walk (4.2), and it then has to earn
+# its place in the output exactly like any discovered candidate:
+#
+#   * It must pass the design.md 6 classification against live SEC filings
+#     (>= 2 of checks A / B / C agreeing) before `IS_MHC` is set.
+#   * A seeded entry that fails classification, or that trips a negative filter
+#     (no traded ticker, completed second step, inactive bank), lands on the
+#     XLSX `Audit` sheet with an `exclusion_reason`.
+#   * It is NEVER promoted into the `MHC Universe` sheet unclassified. There is
+#     no "trust me" path. A seed that stops classifying is a signal that the
+#     company converted, not a bug to be papered over.
+#
+# The seed exists purely to close the design.md 4.1 coverage gap: state-chartered
+# savings banks in MHC form are supervised as bank holding companies and never
+# appear on the NY Fed S&LHC PDF, so discovery alone misses roughly a third of
+# the universe.
+#
+# CIKs below were verified live against data.sec.gov / company_tickers.json on
+# 2026-07-27. They are the mid-tier stock holding company's CIK (design.md 10.1
+# `cik`), not the bank's and not the MHC's.
+# ============================================================================
+
+version: 1
+
+candidates:
+  - ticker: GCBC
+    name: GREENE COUNTY BANCORP INC
+    cik: "1070524"
+    state: NY
+    note: "§11 golden set; MHC ~54%. On the NY Fed list. Annual dividend-waiver 8-K is a good secondary confirmation the MHC still exists (§13)."
+
+  - ticker: PBFS
+    name: Pioneer Bancorp, Inc./MD
+    cik: "1769663"
+    state: NY
+    note: "§11 golden set; MHC ~58%. NY state-chartered savings bank -- §4.1 flags Pioneer as a NY Fed list omission."
+
+  - ticker: BSBK
+    name: Bogota Financial Corp.
+    cik: "1787414"
+    state: NJ
+    note: "§11 golden set; NJ-chartered MHC and NOT on the NY Fed SLHC list. Discovery would miss it without this seed."
+
+  - ticker: TFSL
+    name: TFS Financial CORP
+    cik: "1381668"
+    state: OH
+    note: "§11 golden set; Third Federal Savings & Loan of Cleveland, MHC holds ~81%. The largest name in the universe."
+
+  - ticker: WSBK
+    name: Winchester Bancorp, Inc./MD/
+    cik: "2047235"
+    state: MA
+    note: "§11 golden set; MHC 55%. MA state-chartered bank from a 2025 first-step IPO, so NOT on the NY Fed SLHC list. Seed-only discovery."
+
+  - ticker: RBKB
+    name: Rhinebeck Bancorp, Inc.
+    cik: "1751783"
+    state: NY
+    note: "§11 golden set; expected status ANNOUNCED/IN_OFFERING (plan adopted 2026-02-10, MHC ~57%). NOT on the NY Fed SLHC list."
+
+  - ticker: OFED
+    name: Oconee Federal Financial Corp.
+    cik: "1501078"
+    state: SC
+    note: "§11 golden set; still a live MHC (Oconee Federal, MHC -- its MHC was concurrently acquiring another mutual, with shares issued to the MHC). Voluntarily delisted Nasdaq -> OTCQX and deregistered from SEC reporting 2023-07-31 (Form 25) / 2023-08-10 (Form 15-12G); last 10-K filed 2022-09-20. Evidence is STALE BY DESIGN -- classification comes from the 2022 10-K and will not refresh."
+
+  - ticker: CLBK
+    name: Columbia Financial, Inc.
+    cik: "1723596"
+    state: NJ
+    note: "§11 golden set, seeded at the INCUMBENT CIK. Its second step CLOSED 2026-07-20: successor Columbia Financial, Inc./MD/ (CIK 2115119) filed Form 8-K12B on 2026-07-21 and the incumbent filed Form 15-12G the same day. So as of today CLBK correctly resolves to CONVERTED and belongs on the Audit sheet, NOT in MHC Universe. Kept seeded deliberately: it is the live regression test that successor/completion detection (§7) works. If CLBK ever reappears in the primary output, the new-CIK detector has broken."
+
+# ============================================================================
+# Regression references only. NOT candidates. Documented so a human reading this
+# file knows these were considered and why they must not appear in the
+# `MHC Universe` sheet. main.py may optionally consume this list to pre-seed the
+# Audit sheet or to assert the §11 negative cases; it must never treat these as
+# input to the candidate pool.
+#
+# Two different reasons are mixed here, and the note says which:
+#   * completed second step  -- was an MHC, no longer is (exit condition met);
+#   * standard conversion    -- never had an MHC at all (§1, out of scope).
+# ============================================================================
+known_completed:
+  - ticker: BCOW
+    cik: "1751692"
+    note: "completed second step 2021; NY Fed list still says '1895 Bancorp of Wisconsin, MHC'. This is the incumbent CIK (Form 15-12B 2021-07-14); successor is CIK 1847360, '1895 Bancorp of Wisconsin, Inc. /MD/', which itself deregistered 2025-03-17. The canonical stale-name false positive -- §11: ship nothing that fails BCOW."
+
+  - ticker: FSEA
+    cik: "1943802"
+    note: "First Seacoast announced its second step Aug 2022 and completed it; NY Fed list still says 'First Seacoast Bancorp, MHC'. CIK given is the post-conversion registrant (First Seacoast Bancorp, Inc., Nasdaq), still filing. Second stale-name false positive."
+
+  - ticker: LSBK
+    cik: "2059653"
+    note: "second step completed 2025-07-18. SAME ticker, NEW CIK -- this is the post-conversion Lake Shore Bancorp, Inc. /MD/. Ticker-keyed tracking misses this entirely (§7). Charter also changed from federal savings bank to NY commercial bank in the same transaction, which is NOT by itself evidence of anything (§13)."
+
+  - ticker: MGYR
+    cik: "1337068"
+    note: "Magyar Bancorp completed its second step in 2021. Note the registrant CIK did not change here, so the new-CIK detector alone will not catch it -- the completed-second-step language in the 10-K must."
+
+  - ticker: NSTS
+    cik: "1881592"
+    note: "standard conversion (NSTS Bancorp, Inc.); never had an MHC. Out of scope per §1."
+
+  - ticker: CLST
+    cik: "1849867"
+    note: "standard conversion (Catalyst Bancorp, Inc.); never had an MHC. Out of scope per §1."
+
+  - ticker: TCBS
+    cik: "1849466"
+    note: "standard conversion (Texas Community Bancshares, Inc.); never had an MHC. Out of scope per §1."
+
+  - ticker: PBBK
+    cik: "1849670"
+    note: "standard conversion (PB Bankshares, Inc., Coatesville PA); never had an MHC. Out of scope per §1. Not present in company_tickers.json; CIK confirmed via EDGAR company search."
+
+  # Real MHCs with no public stock at all (§1, §11). No ticker, so no CIK entry
+  # is meaningful -- the traded-ticker negative filter in §6 is what removes
+  # them, and they are listed here only so the reason is on the record.
+  - ticker: null
+    name: Dollar Mutual Bancorp
+    note: "real MHC, NO public stock. Never did a first step in the stock-issuance sense. Must be caught by the traded-ticker filter (§6)."
+
+  - ticker: null
+    name: First Mutual Holding Co
+    note: "real MHC, NO public stock. Same filter."
+
+  - ticker: null
+    name: Hometown Financial Group MHC
+    note: "real MHC, NO public stock. Same filter."

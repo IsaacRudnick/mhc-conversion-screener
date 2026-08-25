@@ -1,0 +1,15 @@
+# Line endings are pinned here rather than left to each machine's core.autocrlf,
+# so a clone on Windows, macOS or Linux produces a byte-identical working tree.
+
+# Normalize every text file to LF in the repository and on checkout.
+* text=auto eol=lf
+
+# ...except the launchers. These are run by cmd.exe, which needs CRLF: a .bat
+# file checked out with LF breaks multi-line blocks such as `if not defined X (`.
+*.bat text eol=crlf
+
+# Byte-exact files: never touch line endings, never diff them as text.
+*.pdf  binary
+*.xlsx binary
+*.png  binary
+*.ico  binary

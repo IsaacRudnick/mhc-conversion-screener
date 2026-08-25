@@ -1,0 +1,15 @@
+# MHC screener dependencies (design.md 9).
+# Target interpreter: Python 3.14.6 on Windows -- these versions have wheels there.
+# Compatible-release pins (~=) at the minor level: patch updates allowed, minor not.
+
+requests~=2.34.2            # HTTP; the only network path is src/http_client.py
+tenacity~=9.1.4             # retry/backoff on 403/429/5xx (design.md 4.3)
+pyyaml~=6.0.3               # config.yaml round-trip (design.md 3)
+pdfplumber~=0.11.10         # NY Fed SLHC list PDF (design.md 4.1)
+pandas~=3.0.5               # NIC bulk CSV wrangling (design.md 4.2)
+openpyxl~=3.1.5             # XLSX writer, 3 sheets (design.md 10.3)
+lxml~=6.1.1                 # fast HTML/XML parsing of EDGAR documents
+beautifulsoup4~=4.15.0      # DEF 14A ownership table parsing (design.md 6, check B)
+python-dateutil~=2.9.0.post0  # filing-date parsing
+
+pytest~=8.4                 # test wave (no design.md pin; latest 8.x is fine)

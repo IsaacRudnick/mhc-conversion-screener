@@ -1,0 +1,30 @@
+# Caches and outputs (design.md 2: cache/ is gitignored)
+cache/
+output/
+
+# Generated on first run by the startup interview (design.md 3); contains a
+# personal contact email, so it stays local. Regenerate with
+# `run.bat --reconfigure`.
+config.yaml
+
+# Virtualenv created by run.bat (design.md 9)
+.venv/
+venv/
+env/
+.deps-stamp
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Editors / OS
+.vscode/
+.idea/
+Thumbs.db
+desktop.ini
+.DS_Store
+*.swp
